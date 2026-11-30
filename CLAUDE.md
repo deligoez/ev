@@ -52,7 +52,8 @@ purchase data (`~/.ev/purchases/`) never enters any repository. Scan the diff be
 - **Docs move with the code:** README (user-facing; a feature not in README is not shipped),
   `REFERENCE.md` (every command, field, payload), `skills/ev/SKILL.md` (the agent's process), and
   `release-notes/next.md` (English, explanatory: what changed and why, not a commit list).
-- File work through **codedbpro** (load its skill); Markdown edits with `patch`/`replace`.
+- File work through Claude Code's own Read/Edit/Write (codedbpro was removed on 2026-11-30);
+  no sed/perl/python rewrites.
 
 ## BUGS.md and releases
 

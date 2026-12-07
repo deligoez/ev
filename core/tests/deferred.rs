@@ -427,16 +427,27 @@ fn a_holder_set_aside_to_leave_is_suggested_as_no_place() {
 }
 
 #[test]
-fn a_batch_line_with_both_gone_and_of_says_why() {
+fn a_batch_line_with_both_gone_and_of_adds_a_gone_portion_of_that_thing() {
     let (_d, mut inv) = setup();
-    let e = inv
+    let v = inv
         .add_batch(vec![NewNode {
-            gone: Some("trash".into()),
+            gone: Some("used".into()),
             of: Some("Telefon".into()),
+            qty: Some(3),
             ..Default::default()
         }])
-        .unwrap_err();
-    assert!(e.to_string().contains("do not go together"), "{e}");
+        .unwrap();
+    let id = v["created"][0]["id"].as_i64().unwrap();
+    let n = inv.show(&format!("#{id}"), true).unwrap();
+    let node = &n["node"];
+    assert_eq!(node["name"], "Telefon", "{n}");
+    assert_eq!(node["state"], "gone", "{n}");
+    assert_eq!(node["disposition"], "used", "{n}");
+    assert_eq!(node["qty"], 3, "{n}");
+    assert!(node["parent_id"].is_null(), "{n}");
+    let telefon = inv.show("Telefon", false).unwrap();
+    assert!(node["thing"].is_number(), "{n}");
+    assert_eq!(node["thing"], telefon["node"]["thing"], "{n}\n{telefon}");
 }
 
 #[test]

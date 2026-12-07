@@ -2448,3 +2448,20 @@ fn leaving_turns_off_the_mouse_and_the_appearance_reports() {
         "{out:?}"
     );
 }
+
+#[test]
+fn a_picture_over_the_budget_is_sent_with_fewer_pixels_into_the_same_cells() {
+    use super::pictures::capped_size;
+    // A 4032×3024 phone photo full screen at 170×52 cells of 9×23 px: fitted, 1529×1147 px,
+    // about 9.4 MB of base64.
+    let (size, cells) = capped_size((4032, 3024), (170, 52), (9, 23), 3_000_000).unwrap();
+    let sent = u64::from(size.0) * u64::from(size.1) * 4 * 4 / 3;
+    assert!(sent <= 3_000_000, "{size:?} sends {sent}");
+    // The cells are those the fitted picture fills, so the terminal scales it back up.
+    assert_eq!(cells, (170, 50));
+    // The shape is kept.
+    let ratio = f64::from(size.0) / f64::from(size.1);
+    assert!((ratio - 4032.0 / 3024.0).abs() < 0.01, "{size:?}");
+    // A picture within the budget is left to ratatui-image as it is.
+    assert_eq!(capped_size((1344, 2576), (40, 14), (9, 23), 3_000_000), None);
+}

@@ -943,6 +943,9 @@ struct App {
     /// multiplexer that loses its place in a long picture sequence drops the mouse mode with
     /// it (seen in herdr), so the loop turns mouse capture on again after such a frame.
     pictures_sent: bool,
+    /// The most base64 one photo may send (`pictures::picture_budget`), set at start from
+    /// where `ev ui` runs; none in tests and on a terminal of its own.
+    picture_budget: Option<u64>,
     /// `f` then digits: the series picture to go to (`f12`), until Enter.
     jump: Option<String>,
     /// The map (`M`) over the whole screen while open.
@@ -1096,6 +1099,7 @@ impl App {
             small: HashMap::new(),
             thumbs: HashMap::new(),
             pictures_sent: false,
+            picture_budget: None,
             jump: None,
             map_view: None,
         };
@@ -1886,6 +1890,7 @@ pub fn run(inv: Inventory, db: &std::path::Path) -> Result<()> {
         app.picker = Some(Picker::halfblocks());
         app.probe = Some(ImageProbe::default());
     }
+    app.picture_budget = pictures::picture_budget();
     let _ = execute!(std::io::stdout(), EnableMouseCapture);
     // ratatui's own hook restores raw mode and the screen but not what `ev ui` turned on
     // itself, so a panic left the shell printing mouse reports; this one runs before it.

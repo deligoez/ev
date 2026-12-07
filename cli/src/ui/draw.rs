@@ -880,6 +880,7 @@ impl App {
             };
             let Some(picker) = &self.picker else { return };
             self.pictures_sent = true;
+            let budget = self.picture_budget;
             self.shown = img.and_then(|img| {
                 let img = match turns {
                     1 => img.rotate90(),
@@ -887,9 +888,9 @@ impl App {
                     3 => img.rotate270(),
                     _ => img,
                 };
-                picker
-                    .new_protocol(img, area.into(), Resize::Fit(None))
-                    .ok()
+                budget
+                    .and_then(|b| crate::ui::pictures::capped_kitty(picker, &img, area, b))
+                    .or_else(|| picker.new_protocol(img, area.into(), Resize::Fit(None)).ok())
                     .map(|p| (path.to_string(), turns, area, p))
             });
         }

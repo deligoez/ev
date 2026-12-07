@@ -358,3 +358,99 @@ pub fn probe_terminal() -> Result<Value> {
         "env": env,
     }}))
 }
+
+/// The most base64 one kitty picture may send when the terminal is reached through SSH or a
+/// multiplexer. herdr drops a longer one, and the mouse mode with it: measured on one setup,
+/// 4,000 KB always passed and 4,500 KB sometimes did not; this leaves a margin. Over SSH it
+/// also keeps a full-screen photo from costing ~10 MB a step.
+pub(super) const PICTURE_BUDGET: u64 = 3_000_000;
+
+/// The budget `ev ui` keeps to: `PICTURE_BUDGET` over SSH or inside herdr (which sets
+/// `HC_TERMINAL_SOCKET`), none on a terminal of its own, where photos keep every pixel.
+pub(super) fn picture_budget() -> Option<u64> {
+    ["SSH_CONNECTION", "SSH_TTY", "HC_TERMINAL_SOCKET"]
+        .iter()
+        .any(|v| std::env::var_os(v).is_some())
+        .then_some(PICTURE_BUDGET)
+}
+
+/// The pixels a picture is sent with when its full transmission would pass `budget` bytes of
+/// base64, and the cells it fills: those it would fill unscaled, so the terminal scales the
+/// smaller picture up to them. `None` when it fits the budget as it is.
+pub(super) fn capped_size(
+    image: (u32, u32),
+    area: (u16, u16),
+    cell: (u16, u16),
+    budget: u64,
+) -> Option<((u32, u32), (u16, u16))> {
+    let (iw, ih) = (f64::from(image.0), f64::from(image.1));
+    let (cw, ch) = (f64::from(cell.0), f64::from(cell.1));
+    // What `Resize::Fit` sends: the picture fitted into the area, never enlarged.
+    let fit = (f64::from(area.0) * cw / iw)
+        .min(f64::from(area.1) * ch / ih)
+        .min(1.0);
+    let (w, h) = (iw * fit, ih * fit);
+    // Four bytes a pixel, and base64 sends four characters for three bytes.
+    let bytes = w * h * 4.0 * 4.0 / 3.0;
+    #[expect(clippy::cast_precision_loss, reason = "a byte budget, far below 2^52")]
+    let budget = budget as f64;
+    if bytes <= budget {
+        return None;
+    }
+    let k = (budget / bytes).sqrt();
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "positive and smaller than the image's own size"
+    )]
+    let size = (((w * k) as u32).max(1), ((h * k) as u32).max(1));
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "positive and at most the area's own cells"
+    )]
+    let cells = (
+        ((w / cw).ceil() as u16).clamp(1, area.0),
+        ((h / ch).ceil() as u16).clamp(1, area.1),
+    );
+    Some((size, cells))
+}
+
+/// A kitty picture kept to `budget` (`capped_size`), or `None` when the picker does not speak
+/// kitty or the picture fits as it is; the caller then encodes it as usual.
+pub(super) fn capped_kitty(
+    picker: &Picker,
+    image: &image::DynamicImage,
+    area: Rect,
+    budget: u64,
+) -> Option<Protocol> {
+    use ratatui_image::protocol::kitty::Kitty;
+    if picker.protocol_type() != ProtocolType::Kitty {
+        return None;
+    }
+    let font = picker.font_size();
+    let ((w, h), (cols, rows)) = capped_size(
+        (image.width(), image.height()),
+        (area.width, area.height),
+        (font.width, font.height),
+        budget,
+    )?;
+    let small = image.resize_exact(w, h, image::imageops::FilterType::Triangle);
+    // A kitty image id: unique among those on screen, never 0. ratatui-image draws its own at
+    // random; a clock seed and a counter do the same without a dependency.
+    static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let seed = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(1, |d| d.subsec_nanos());
+    let id = seed.wrapping_add(NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) | 1;
+    Kitty::new(
+        small,
+        ratatui::layout::Size::new(cols, rows),
+        id,
+        picker.tmux_detected(),
+        false,
+        false,
+    )
+    .ok()
+    .map(Protocol::Kitty)
+}

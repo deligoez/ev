@@ -2463,7 +2463,10 @@ fn a_picture_over_the_budget_is_sent_with_fewer_pixels_into_the_same_cells() {
     let ratio = f64::from(size.0) / f64::from(size.1);
     assert!((ratio - 4032.0 / 3024.0).abs() < 0.01, "{size:?}");
     // A picture within the budget is left to ratatui-image as it is.
-    assert_eq!(capped_size((1344, 2576), (40, 14), (9, 23), 3_000_000), None);
+    assert_eq!(
+        capped_size((1344, 2576), (40, 14), (9, 23), 3_000_000),
+        None
+    );
 }
 
 #[test]

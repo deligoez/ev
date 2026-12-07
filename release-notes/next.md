@@ -48,3 +48,19 @@ out of the account. `ev buy link <line> <ref> --part` links such a part with no 
 the line, the thing's account and `ev buy pack`'s `short` leave it out, and `ev show` and `ev buy
 show` say it came with the line. Run on a record already linked, it frees the unit it took and
 leaves what was brought from the line where it is.
+
+## Product pictures move with the data directory (schema 38)
+
+Photos and documents have been kept relative to the database since schema 29, but the product
+pictures an adapter saves under `purchases/` kept the absolute path they were imported with.
+Once the data directory moved to a machine with another home directory, every one of them named
+a file that no longer existed: bringing a picture to its thing failed, and taking one back
+silently found nothing. `ev buy import` now keeps such a `file` relative to the data directory,
+and every output gives it as a full path under the current one.
+
+Schema 38 rewrites what was stored before. The stored path names the old machine, so it cannot
+be cut at the current data directory: for each picture, the migration keeps the longest tail of
+the path that starts with `purchases/` and exists beside the database, and leaves a path with
+no such file as it was. It writes exactly what an import now writes, so running the adapter
+again adds nothing, and two rows of one line that become the same (one picture imported on both
+machines) are folded into one, keeping where it was brought.

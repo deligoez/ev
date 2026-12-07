@@ -767,7 +767,7 @@ impl Inventory {
                     let source = text(&v, "source")
                         .ok_or_else(|| usage("field_required", json!({ "field": "source" })))
                         .map_err(at)?;
-                    let data = crate::attachments::attachment_data(kind, &v).map_err(at)?;
+                    let data = crate::attachments::attachment_data(&tx, kind, &v).map_err(at)?;
                     let mut keys: Vec<String> = v
                         .get("purchases")
                         .and_then(Value::as_array)

@@ -26,7 +26,7 @@ fn text(v: &Value, k: &str) -> Option<String> {
 }
 
 /// The fields an attachment line carries, checked and normalised, as stored.
-pub(crate) fn attachment_data(kind: &str, v: &Value) -> Result<String> {
+pub(crate) fn attachment_data(conn: &Connection, kind: &str, v: &Value) -> Result<String> {
     let mut d = Map::new();
     let mut put = |k: &str, x: Option<String>| {
         if let Some(x) = x {
@@ -90,6 +90,9 @@ pub(crate) fn attachment_data(kind: &str, v: &Value) -> Result<String> {
         "image" => {
             let file = text(v, "file")
                 .ok_or_else(|| usage("field_required", json!({ "field": "file" })))?;
+            // Under the data directory's `purchases/`, kept relative to it, so the data
+            // directory can move (spec/purchase-files.md).
+            let file: String = conn.query_row("SELECT ev_store(?1)", [file], |r| r.get(0))?;
             put("file", Some(file));
             put("note", text(v, "note"));
         }
@@ -136,17 +139,23 @@ pub(crate) fn attachments_of(conn: &Connection, purchase: i64) -> Result<Vec<Val
             ))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    Ok(rows
-        .into_iter()
+    rows.into_iter()
         .map(|(id, p, kind, data, brought)| {
             let mut v: Value = serde_json::from_str(&data).unwrap_or_else(|_| json!({}));
+            // A product picture kept relative, as the file under this data directory.
+            if kind == "image"
+                && let Some(file) = v["file"].as_str()
+            {
+                let full: String = conn.query_row("SELECT ev_file(?1)", [file], |r| r.get(0))?;
+                v["file"] = json!(full);
+            }
             v["id"] = json!(id);
             v["purchase"] = json!(p);
             v["type"] = json!(kind);
             v["brought_to"] = json!(brought);
-            v
+            Ok(v)
         })
-        .collect())
+        .collect()
 }
 
 /// Joins lines that are the same purchase seen by two sources: a line whose order address

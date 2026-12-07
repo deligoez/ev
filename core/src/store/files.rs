@@ -8,8 +8,10 @@ use std::path::Path;
 use rusqlite::Connection;
 use rusqlite::functions::FunctionFlags;
 
-/// The store's directories, as the start of a stored path.
-const STORES: [&str; 2] = ["photos/", "docs/"];
+/// The store's directories, as the start of a stored path: ev's own (`photos/`, `docs/`) and
+/// the adapters' (`purchases/`, where a shop's product pictures are saved;
+/// spec/purchase-files.md).
+const STORES: [&str; 3] = ["photos/", "docs/", "purchases/"];
 
 /// Registers `ev_store` and `ev_file` on a connection to the database in `home`.
 pub(super) fn register(conn: &Connection, home: &Path) -> rusqlite::Result<()> {

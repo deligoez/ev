@@ -731,10 +731,6 @@ static ERRORS_TR: &[(&str, &str)] = &[
     ("photo_path_empty", "fotoğraf yolu boş"),
     ("photo_path_invalid", "fotoğraf yolu `{path}`: {error}"),
     (
-        "past_with_of",
-        "geçmişteki bir şey tek başına eklenir: `gone` ile `of` birlikte olmaz",
-    ),
-    (
         "leaving_details_without_gone",
         "--at ve --where bir şeyin nasıl gittiğini söyler: onu --gone ile ekle",
     ),

@@ -1602,12 +1602,13 @@ struct AddArgs {
     serial: Option<String>,
     /// More of a thing already recorded: its name, kind, make, model, size and tags come from
     /// this record, and the new units are a portion of the same thing (joining one already in
-    /// the --in place).
+    /// the --in place). With --gone, units that left before they were recorded (`--of #484
+    /// --gone used --qty 3`): a gone portion, in no place.
     #[arg(long, conflicts_with_all = ["name", "kind", "make", "model", "serial"])]
     of: Option<String>,
     /// A past thing, recorded already gone: how it left (sell, give, trash, used, trade,
     /// return, left, stolen, unknown). It is in no holder; --kind defaults to item.
-    #[arg(long, conflicts_with_all = ["parent", "lost", "of"])]
+    #[arg(long, conflicts_with_all = ["parent", "lost"])]
     gone: Option<String>,
     /// With --gone: when it left, as remembered (2016, 2016-06, 2016-06-14).
     #[arg(long, requires = "gone")]

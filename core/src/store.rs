@@ -2645,10 +2645,6 @@ fn non_empty(v: &Option<String>) -> Option<String> {
 }
 
 fn add_one(conn: &Connection, new: &NewNode, parent: Option<i64>) -> Result<i64> {
-    // `ev add` refuses the two together on its command line; a batch line says why.
-    if non_empty(&new.gone).is_some() && non_empty(&new.of).is_some() {
-        return Err(usage("past_with_of", Value::Null));
-    }
     if let Some(of) = non_empty(&new.of) {
         return add_of(conn, new, &of, parent);
     }
@@ -2872,7 +2868,8 @@ fn add_of(conn: &Connection, new: &NewNode, of: &str, parent: Option<i64>) -> Re
     if let Some(e) = crate::portions::not_a_portion(&src) {
         return Err(e);
     }
-    if parent.is_none() {
+    // Units used up or let go before they were recorded are a gone portion, in no place.
+    if parent.is_none() && non_empty(&new.gone).is_none() {
         return Err(usage("say_where_with_in", Value::Null));
     }
     let made = NewNode {

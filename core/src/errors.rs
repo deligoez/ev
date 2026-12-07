@@ -588,10 +588,6 @@ pub const ERRORS: &[(&str, &str)] = &[
     ("photo_path_empty", "photo path is empty"),
     ("photo_path_invalid", "photo path `{path}`: {error}"),
     (
-        "past_with_of",
-        "a past thing is added on its own: `gone` and `of` do not go together",
-    ),
-    (
         "leaving_details_without_gone",
         "--at and --where say how a thing left: add it with --gone",
     ),

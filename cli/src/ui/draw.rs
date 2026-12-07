@@ -217,6 +217,7 @@ impl App {
                 self.thumbs.clear();
             }
             let Some(picker) = &self.picker else { return };
+            self.pictures_sent = true;
             let proto = small.and_then(|img| {
                 picker
                     .new_protocol(img, area.into(), Resize::Fit(None))
@@ -878,6 +879,7 @@ impl App {
                 },
             };
             let Some(picker) = &self.picker else { return };
+            self.pictures_sent = true;
             self.shown = img.and_then(|img| {
                 let img = match turns {
                     1 => img.rotate90(),

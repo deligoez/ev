@@ -939,6 +939,10 @@ struct App {
     /// grid of forty would otherwise decode and encode every photo on every frame.
     small: HashMap<String, Option<image::DynamicImage>>,
     thumbs: HashMap<(String, u16, u16), Option<Protocol>>,
+    /// A new picture was encoded this frame, so its transmission goes out with the frame. A
+    /// multiplexer that loses its place in a long picture sequence drops the mouse mode with
+    /// it (seen in herdr), so the loop turns mouse capture on again after such a frame.
+    pictures_sent: bool,
     /// `f` then digits: the series picture to go to (`f12`), until Enter.
     jump: Option<String>,
     /// The map (`M`) over the whole screen while open.
@@ -1091,6 +1095,7 @@ impl App {
             grid_hits: Vec::new(),
             small: HashMap::new(),
             thumbs: HashMap::new(),
+            pictures_sent: false,
             jump: None,
             map_view: None,
         };
@@ -1806,6 +1811,9 @@ impl App {
             self.probe_deadline();
             self.take_decoded();
             terminal.draw(|f| self.draw(f)).map_err(io)?;
+            if std::mem::take(&mut self.pictures_sent) {
+                let _ = execute!(std::io::stdout(), EnableMouseCapture);
+            }
             match rx.recv_timeout(POLL) {
                 Ok(bytes) => {
                     let mut inputs = parser.feed(&bytes);

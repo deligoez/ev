@@ -2502,3 +2502,40 @@ fn a_photo_kept_to_the_budget_fills_the_cells_it_would_fill_unkept() {
     // Far below what the pane holds, so the picture is sent with fewer pixels.
     assert_eq!(cells(Some(10_000)), cells(None));
 }
+
+#[test]
+fn the_series_grid_shares_one_budget_and_each_tile_keeps_its_cells() {
+    use ratatui_image::picker::ProtocolType;
+    use ratatui_image::protocol::Protocol;
+    let tiles = |budget: Option<u64>| {
+        let (dir, inv) = led_drawer();
+        let mut app = with_prefs(inv, LangPref::Fixed(Lang::En), ThemePref::Auto);
+        let files: Vec<(std::path::PathBuf, Option<String>)> = (1..=5)
+            .map(|i| (picture(&dir, &format!("p{i}.png")), None))
+            .collect();
+        app.inv.focus_noted(&files, None).unwrap();
+        app.apply_focus().unwrap();
+        press(&mut app, KeyCode::Char('g'));
+        #[allow(deprecated)]
+        let mut picker = Picker::from_fontsize((2, 4).into());
+        picker.set_protocol_type(ProtocolType::Kitty);
+        app.picker = Some(picker);
+        app.picture_budget = budget;
+        let mut term = Terminal::new(TestBackend::new(100, 30)).unwrap();
+        term.draw(|f| app.draw(f)).unwrap();
+        let mut sizes: Vec<_> = app
+            .thumbs
+            .iter()
+            .map(|(k, p)| {
+                let p = p.as_ref().expect("a tile is encoded");
+                assert!(matches!(p, Protocol::Kitty(_)));
+                (k.1, k.2, p.size().width, p.size().height)
+            })
+            .collect();
+        sizes.sort();
+        assert_eq!(sizes.len(), 5);
+        sizes
+    };
+    // An 8×8 picture is 341 bytes of base64; five tiles share 500, so each is sent smaller.
+    assert_eq!(tiles(Some(500)), tiles(None));
+}

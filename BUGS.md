@@ -45,6 +45,16 @@ that fixes them.
   transmission (`o=z`; ratatui-image only enables it on a Picker built by its own query, which
   `ev ui` does not use); and turn mouse capture on again on a resize or when a full-screen
   picture closes, so a multiplexer that drops it does not leave `ev ui` deaf until a restart.
+- **A set split into units with `ev buy pack` has no place for a part that is not a unit.** A
+  line for a charger with 8 cells (4 AA + 4 AAA) was given `ev buy pack <line> 8`, and the cells
+  were linked with `--qty` (3 AAA, 4 AA). `ev buy link <line> <charger>` then took 1 of the 8
+  units: the line reads 8 of 8 linked, as if the charger were a cell, and the AAA not recorded
+  yet drops out of the account. The skill puts a set bought as one line on a kit (`ev kit
+  purchase`, whose parts already carry counts: `--part "AA=4"`), but nothing says what becomes
+  of a line already split with `buy pack` and its unit links, and the two are not meant to be
+  combined. Expected: one way to record it. Either a link that is an extra part of the line and
+  takes no unit (e.g. `ev buy link <line> <ref> --part`), or a documented move from pack links
+  to a kit, with its parts' counts, that keeps every record linked.
 
 - **A root the inventory never inflects is still cut to a shorter written word.** `kapı` →
   `kap`, `veri` → `ver`, `mini` → `min`, `yani` → `yan`, `boya` → `boy`, `powerline` →

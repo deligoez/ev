@@ -38,3 +38,13 @@ at one unit, and the account read "bought 1, 16 too many" until the link was mad
 hand. `ev buy pack` now lists such links under `short`, each with what its thing stands for and
 the `ev buy link … --qty` that raises it. It does not raise them itself: which record the units
 belong to is the person's call.
+
+## A part of a set that is not one of its units
+
+A charger sold with eight cells, its line split with `ev buy pack <line> 8` and the cells linked
+by their counts, had nowhere to go: linking the charger took one of the eight units, the line
+read eight of eight linked as if the charger were a cell, and a cell not recorded yet dropped
+out of the account. `ev buy link <line> <ref> --part` links such a part with no unit of its own:
+the line, the thing's account and `ev buy pack`'s `short` leave it out, and `ev show` and `ev buy
+show` say it came with the line. Run on a record already linked, it frees the unit it took and
+leaves what was brought from the line where it is.

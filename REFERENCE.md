@@ -64,7 +64,8 @@ same. In a shell, quote it: an unquoted `#` starts a comment.
 
 One SQLite file, `ev.db`, with `photos/` and `docs/` beside it. The database keeps the files in
 those two as paths relative to its own directory (`photos/<hash>.jpg`), so the directory can
-move or be copied whole; a photo still outside the store (not adopted) keeps its absolute path.
+move or be copied whole; so are the product pictures an adapter saves under `purchases/`
+beside it. A photo still outside the store (not adopted) keeps its absolute path.
 Output always gives a file's full path. It runs in write-ahead-log mode:
 readers (`ev ui`, an agent's reads) and the writer do not wait for each other, and writers queue
 for up to 30 seconds instead of failing. While a process has the file open, `ev.db-wal` and
@@ -700,7 +701,9 @@ One JSON object per line; `type` is `purchase` (the default) or `document`.
   `ev buy bring`: `link` (`url`, `kind`, `archive`, `note`), `valuation` (`amount`, `currency`,
   `at`, `approximate`, `from`: where the figure came from, `note`), `coverage` (`kind`, `term`,
   `from`, `ends`, `issuer`, `number`, `note`), `image` (`file`: a saved product picture,
-  `note`; brought as a document of kind `image`, never as a photo).
+  `note`; brought as a document of kind `image`, never as a photo). A `file` under the data
+  directory's `purchases/` is kept relative to it, as photos and documents are, and output as a
+  full path under the current data directory.
 
 ev reads no shop. An **adapter**, a script the inventory agent writes and keeps next to the
 raw export it reads (`~/.ev/purchases/<shop>/`, outside every repository), turns a shop's saved

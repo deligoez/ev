@@ -135,6 +135,18 @@ fn a_batch_line_without_a_kind_says_the_kind_is_required() {
 }
 
 #[test]
+fn add_of_with_gone_records_used_units_without_a_place() {
+    let ev = seeded();
+    let v = ev.ok(&["add", "--of", "#3", "--gone", "used", "--qty", "3"]);
+    assert_eq!(v["node"]["name"], "Anten", "{v}");
+    assert_eq!(v["node"]["state"], "gone", "{v}");
+    assert_eq!(v["node"]["qty"], 3, "{v}");
+    // A place is refused with it, as for any past thing.
+    let (code, _, err) = ev.run(&["add", "--of", "#3", "--gone", "used", "--in", "Salon"]);
+    assert_eq!(code, 2, "{err}");
+}
+
+#[test]
 fn a_usage_line_is_the_same_whether_ev_db_is_set_or_not() {
     let ev = Ev::new();
     let usage = |db: Option<&std::path::Path>| {

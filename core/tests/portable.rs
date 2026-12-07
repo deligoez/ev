@@ -141,3 +141,64 @@ fn a_migration_reaches_the_file_while_another_reader_is_open() {
     assert_eq!(version, ev_core::SCHEMA_VERSION);
     drop(ui);
 }
+
+/// A home with a TV and a shop's line for it, imported with the product pictures `files`.
+fn shop_line(inv: &mut Inventory, files: &[&str]) {
+    for (name, kind, parent) in [("Ev", "home", None), ("Televizyon", "item", Some("Ev"))] {
+        inv.add(NewNode {
+            name: name.into(),
+            kind: kind.into(),
+            parent: parent.map(Into::into),
+            ..Default::default()
+        })
+        .unwrap();
+    }
+    let mut lines = String::from(
+        r#"{"type":"purchase","source":"shop","key":"o1","name":"OLED TV","ordered_at":"2022-02-08"}"#,
+    );
+    for f in files {
+        lines.push('\n');
+        lines.push_str(
+            &serde_json::json!({"type": "image", "source": "shop", "purchase": "o1", "file": f})
+                .to_string(),
+        );
+    }
+    inv.buy_import(&lines).unwrap();
+}
+
+fn picture(path: &Path) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    image::RgbImage::from_pixel(8, 8, image::Rgb([1, 2, 3]))
+        .save(path)
+        .unwrap();
+}
+
+#[test]
+fn a_moved_data_directory_brings_and_takes_back_its_product_pictures() {
+    let dir = tempfile::tempdir().unwrap();
+    let first = dir.path().join("first");
+    let file = first.join("purchases/shop/raw/images/tv.jpg");
+    picture(&file);
+    {
+        let mut inv = Inventory::open(&first.join("ev.db")).unwrap();
+        shop_line(&mut inv, &[file.to_str().unwrap()]);
+        inv.buy_link(1, "Televizyon", None).unwrap();
+    }
+    let second = dir.path().join("second");
+    copy_dir(&first, &second);
+    std::fs::remove_dir_all(&first).unwrap();
+
+    let mut inv = Inventory::open(&second.join("ev.db")).unwrap();
+    let shown = inv.buy_show(1).unwrap();
+    let file = shown["purchase"]["attachments"][0]["file"]
+        .as_str()
+        .unwrap();
+    assert_eq!(
+        Path::new(file),
+        second.join("purchases/shop/raw/images/tv.jpg")
+    );
+    let v = inv.buy_bring(1, "Televizyon", &[], &[]).unwrap();
+    assert_eq!(v["brought"].as_array().unwrap().len(), 1, "{v}");
+    let v = inv.buy_unlink(1, "Televizyon").unwrap();
+    assert_eq!(v["taken_back"][0]["type"], "image", "{v}");
+}

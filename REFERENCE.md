@@ -251,7 +251,12 @@ through tmux's passthrough instead. The Settings tab's Pictures row shows the ch
 half blocks when it is, and which answers came. `ev ui --probe` sends the same query without
 opening the browser and prints the choice and every answer with the milliseconds it took
 (`--json`: `pictures.protocol`, `cell`, `half_blocks_because`, `answers`, `complete`, `ms`,
-`received`, `env`); it talks to `/dev/tty`, so its output can be piped.
+`received`, `env`); it talks to `/dev/tty`, so its output can be piped. Over SSH
+(`SSH_CONNECTION` or `SSH_TTY` set) or inside the herdr multiplexer (`HC_TERMINAL_SOCKET` set),
+a kitty photo is kept to about 3 MB of base64: one that would send more is sent with fewer
+pixels into the same cells (`c`/`r`), and the terminal scales it up. herdr drops a longer
+picture and the mouse mode with it; in a terminal of its own a photo keeps every pixel. After
+every frame that sends a new picture, `ev ui` turns mouse capture on again.
 
 ## Settings
 

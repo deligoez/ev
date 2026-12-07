@@ -2465,3 +2465,37 @@ fn a_picture_over_the_budget_is_sent_with_fewer_pixels_into_the_same_cells() {
     // A picture within the budget is left to ratatui-image as it is.
     assert_eq!(capped_size((1344, 2576), (40, 14), (9, 23), 3_000_000), None);
 }
+
+#[test]
+fn a_photo_kept_to_the_budget_fills_the_cells_it_would_fill_unkept() {
+    use ratatui_image::picker::ProtocolType;
+    use ratatui_image::protocol::Protocol;
+    let cells = |budget: Option<u64>| {
+        let dir = tempfile::tempdir().unwrap();
+        let mut inv = Inventory::open(&dir.path().join("ev.db")).unwrap();
+        inv.add(NewNode {
+            name: "Ev".into(),
+            kind: "home".into(),
+            ..Default::default()
+        })
+        .unwrap();
+        let photo = dir.path().join("p.png");
+        image::RgbImage::from_pixel(1200, 900, image::Rgb([200, 50, 50]))
+            .save(&photo)
+            .unwrap();
+        inv.photo_add("Ev", &photo, None, None).unwrap();
+        let mut app = app_tr(inv);
+        #[allow(deprecated)]
+        let mut picker = Picker::from_fontsize((9, 23).into());
+        picker.set_protocol_type(ProtocolType::Kitty);
+        app.picker = Some(picker);
+        app.picture_budget = budget;
+        let mut term = Terminal::new(TestBackend::new(120, 40)).unwrap();
+        term.draw(|f| app.draw(f)).unwrap();
+        let (_, _, _, proto) = app.shown.as_ref().expect("a photo is shown");
+        assert!(matches!(proto, Protocol::Kitty(_)));
+        proto.size()
+    };
+    // Far below what the pane holds, so the picture is sent with fewer pixels.
+    assert_eq!(cells(Some(10_000)), cells(None));
+}

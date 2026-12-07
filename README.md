@@ -90,7 +90,8 @@ keeping its history without counting as thrown away. A paper kept only as a pict
 a letter) leaves `--as digitize`: only once its photo or scan is on the record, and it stays in
 `ev find`. `--shred` marks what goes in the bin shredded (an old ID card, a boarding pass).
 What was used up (a tape run out, a dead cell) leaves `--as used`, and `--qty 2` lets two of a
-counted thing go while the rest stay.
+counted thing go while the rest stay. Units used up before they were ever recorded go in as a
+gone portion of the thing, in no place: `ev add --of "AA pil" --gone used --qty 3`.
 
 **What was ours.** Purchase mails reach back years, to things long gone: an old phone, a console
 sold, a screen left behind at a move. Such a thing can be recorded as it is remembered, in one
@@ -364,7 +365,10 @@ policies are copied into the store (`ev doc add invoice.pdf --kind invoice --for
 Purchases are a list of their own, never things in the tree: an adapter the agent writes for
 each shop turns its saved export into lines (`… | ev buy import --stdin`; a worked example and
 how to write one are in `examples/purchases/`), and a line is linked to a thing only on the
-person's word (`ev buy link`);
+person's word (`ev buy link`). A pack or a set bought as one line is split into its units
+(`ev buy pack 412 8`) and each record takes its own (`ev buy link 412 "AA pil" --qty 4`); a
+charger that came with the cells is linked with `--part` and takes none. The product pictures an
+adapter saves under `purchases/` move with the data directory, like photos and documents;
 `ev buy for --toured` asks it for the things of toured places at once, and `ev buy decline`
 records a "not this one" so the line is not offered to that thing again. What was paid for but
 is never a thing in the home goes in by its bucket, never waiting to be linked: `digital` (an

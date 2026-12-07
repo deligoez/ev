@@ -200,7 +200,7 @@ impl App {
                 Some(img) => img.clone(),
                 None => match (self.decoded.get(path), self.decoder.as_mut()) {
                     (Some(full), _) => {
-                        let img = full.as_ref().map(|i| i.thumbnail(480, 480));
+                        let img = full.clone().map(|i| crate::ui::at_most(i, 480));
                         self.small.insert(path.to_string(), img.clone());
                         img
                     }
@@ -212,7 +212,7 @@ impl App {
                         return;
                     }
                     (None, None) => {
-                        let img = crate::ui::decode_photo(path).map(|i| i.thumbnail(480, 480));
+                        let img = crate::ui::decode_photo(path).map(|i| crate::ui::at_most(i, 480));
                         self.small.insert(path.to_string(), img.clone());
                         img
                     }

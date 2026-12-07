@@ -83,7 +83,17 @@ impl Decoder {
 fn decode_photo(path: &str) -> Option<image::DynamicImage> {
     ev_core::open_upright(std::path::Path::new(path))
         .ok()
-        .map(|i| i.thumbnail(1600, 1600))
+        .map(|i| at_most(i, 1600))
+}
+
+/// A picture scaled down to fit `side` pixels a side, and left as it is when it fits:
+/// `thumbnail` also enlarges, which made a small picture cost a full-size one.
+fn at_most(img: image::DynamicImage, side: u32) -> image::DynamicImage {
+    if img.width() <= side && img.height() <= side {
+        img
+    } else {
+        img.thumbnail(side, side)
+    }
 }
 const HIGHLIGHT_FOR: Duration = Duration::from_secs(6);
 const DOUBLE_CLICK: Duration = Duration::from_millis(400);

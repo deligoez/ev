@@ -375,7 +375,8 @@ pub(crate) fn bought(conn: &Connection, n: &Node) -> Result<Option<i64>> {
     let mut any = false;
     for m in members(conn, n)? {
         let linked: Option<i64> = conn.query_row(
-            "SELECT SUM(qty) FROM purchase_links WHERE node_id = ?1",
+            // A part that came with a line (0 units) is not a unit bought.
+            "SELECT SUM(qty) FROM purchase_links WHERE node_id = ?1 AND qty > 0",
             [m],
             |r| r.get(0),
         )?;

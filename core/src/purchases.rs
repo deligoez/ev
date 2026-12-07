@@ -193,7 +193,7 @@ pub(crate) fn purchase_row(conn: &Connection, id: i64) -> Result<Value> {
     p["linked"] = json!(
         links
             .iter()
-            .map(|(n, q)| Ok(json!({ "node": brief(conn, *n)?, "qty": q })))
+            .map(|(n, q)| Ok(link_json(brief(conn, *n)?, *q)))
             .collect::<Result<Vec<_>>>()?
     );
     // A kit bought as this line settles it (spec/kit-purchase.md): its parts are the units.
@@ -245,7 +245,7 @@ pub(crate) fn purchase_row(conn: &Connection, id: i64) -> Result<Value> {
             .query_map([t], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?)))?
             .collect::<rusqlite::Result<Vec<_>>>()?
             .into_iter()
-            .map(|(n, q)| Ok(json!({ "node": brief(conn, n)?, "qty": q })))
+            .map(|(n, q)| Ok(link_json(brief(conn, n)?, q)))
             .collect::<Result<Vec<_>>>()?;
         p["joined_to"] = json!({ "id": t, "source": source, "source_key": key, "linked": linked });
     }
@@ -299,6 +299,16 @@ fn list_row(conn: &Connection, id: i64) -> Result<Value> {
     Ok(p)
 }
 
+/// One link of a line: the record and its units, or `part` for a part that came with the line
+/// and takes none (0 units, spec/purchase-parts.md).
+fn link_json(node: crate::NodeRef, qty: i64) -> Value {
+    if qty == 0 {
+        json!({ "node": node, "part": true })
+    } else {
+        json!({ "node": node, "qty": qty })
+    }
+}
+
 /// The purchase lines linked to a node, newest first, each with the quantity linked to it.
 pub(crate) fn purchases_of(conn: &Connection, node: i64) -> Result<Vec<Value>> {
     let mut stmt = conn.prepare(
@@ -317,9 +327,15 @@ pub(crate) fn purchases_of(conn: &Connection, node: i64) -> Result<Vec<Value>> {
                 o.remove("documents");
                 o.remove("raw");
             }
-            p["linked_qty"] = json!(q);
-            // What the linked part of the line cost, in today's money (spec §3.9).
-            with_today(conn, &mut p, q)?;
+            // A part that came with the line holds no unit and no price of its own
+            // (spec/purchase-parts.md).
+            if q == 0 {
+                p["part"] = json!(true);
+            } else {
+                p["linked_qty"] = json!(q);
+                // What the linked part of the line cost, in today's money (spec §3.9).
+                with_today(conn, &mut p, q)?;
+            }
             Ok(p)
         })
         .collect::<Result<Vec<_>>>()?;
@@ -1226,6 +1242,25 @@ impl Inventory {
         self.buy_show(id)
     }
 
+    /// Links a record as a part that came with the line and takes none of its units (a
+    /// charger sold with eight cells; spec/purchase-parts.md): a link of 0 units. A record
+    /// linked already becomes a part in place, its units freed, nothing brought taken back.
+    pub fn buy_link_part(&mut self, id: i64, reference: &str) -> Result<Value> {
+        let tx = self.conn.transaction()?;
+        let node = resolve(&tx, reference, true)?;
+        let p = purchase_json(&tx, id)?;
+        if let Some(b @ ("digital" | "service")) = p["bucket"].as_str() {
+            return Err(refuse(
+                "purchase_never_a_thing",
+                json!({ "id": id, "bucket": b }),
+                Value::Null,
+            ));
+        }
+        link_in(&tx, id, node, 0)?;
+        tx.commit()?;
+        self.buy_show(id)
+    }
+
     /// Sets how many units each bought quantity of a line holds (an 8-pack, a set), so its
     /// units can be linked to several things. A link made before holds the units it held: the
     /// answer lists under `short` each one that now holds fewer than its thing stands for (as
@@ -1486,6 +1521,10 @@ fn short_links(conn: &Connection, id: i64) -> Result<Vec<Value>> {
     for (node, linked) in links {
         if open < 1 {
             break;
+        }
+        // A part that came with the line takes no unit (spec/purchase-parts.md).
+        if linked == 0 {
+            continue;
         }
         let n = crate::store::load(conn, node)?;
         let missing =

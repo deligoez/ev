@@ -28,7 +28,7 @@ use places::place_or_create;
 use schema::*;
 
 /// The schema version this build writes (`PRAGMA user_version`).
-pub const SCHEMA_VERSION: i64 = 37;
+pub const SCHEMA_VERSION: i64 = 38;
 
 /// Guards every upward walk against a corrupted parent chain.
 const MAX_DEPTH: usize = 10_000;
@@ -240,6 +240,11 @@ impl Inventory {
         }
         if version < 37 {
             conn.execute_batch(SCHEMA_V37)?;
+        }
+        if version < 38 {
+            // Product pictures kept relative to the data directory (spec/purchase-files.md):
+            // a Rust step, it looks for each file in this machine's store.
+            files::relative_images(&conn, &home)?;
         }
         // Indexes no schema version depends on: an older build opens the file as before, and
         // this one adds what is missing once. A purchase's joined lines are found by

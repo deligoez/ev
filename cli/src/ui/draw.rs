@@ -128,6 +128,11 @@ impl App {
             self.grid_top = row + 1 - rows_fit;
         }
         let first = self.grid_top * cols;
+        // Every tile on screen may be sent in the same frame, so they share one picture's
+        // budget.
+        let tile_budget = self
+            .picture_budget
+            .map(|b| b / (rows_fit * cols).max(1) as u64);
         self.grid_hits.clear();
         for i in first..n.min(first + rows_fit * cols) {
             let (r, c) = ((i - first) / cols, (i - first) % cols);
@@ -169,7 +174,7 @@ impl App {
                 Rect::new(x, y, w, 1),
             );
             let pic = Rect::new(x, y + 1, w, tile_h - 1);
-            self.render_thumb(f, &s.files[i], pic);
+            self.render_thumb(f, &s.files[i], pic, tile_budget);
         }
         let parts = vec![
             (0, t("Esc/o hide")),
@@ -183,8 +188,9 @@ impl App {
         f.render_widget(Paragraph::new(keys).fg(pal().muted), bottom);
     }
 
-    /// One picture of the series grid, scaled down once and encoded once per tile size.
-    fn render_thumb(&mut self, f: &mut Frame, path: &str, area: Rect) {
+    /// One picture of the series grid, scaled down once and encoded once per tile size, kept
+    /// to `budget` bytes of kitty data when there is one.
+    fn render_thumb(&mut self, f: &mut Frame, path: &str, area: Rect, budget: Option<u64>) {
         if self.picker.is_none() || area.width == 0 || area.height == 0 {
             return;
         }
@@ -219,9 +225,9 @@ impl App {
             let Some(picker) = &self.picker else { return };
             self.pictures_sent = true;
             let proto = small.and_then(|img| {
-                picker
-                    .new_protocol(img, area.into(), Resize::Fit(None))
-                    .ok()
+                budget
+                    .and_then(|b| crate::ui::pictures::capped_kitty(picker, &img, area, b))
+                    .or_else(|| picker.new_protocol(img, area.into(), Resize::Fit(None)).ok())
             });
             self.thumbs.insert(key.clone(), proto);
         }

@@ -1097,6 +1097,10 @@ enum BuyCmd {
         reference: String,
         #[arg(long)]
         qty: Option<i64>,
+        /// A part that came with the line and takes none of its units (a charger sold with its
+        /// cells); a record linked already becomes one, its units freed.
+        #[arg(long, conflicts_with = "qty")]
+        part: bool,
     },
     /// Units in each bought quantity of a line (an 8-pack, a set), so its units can be linked
     /// to several things.
@@ -2651,7 +2655,13 @@ fn run(cli: Cli) -> Result<Value> {
             Some(r) => inv.buy_for(&r),
             None => inv.buy_backfill(),
         },
-        Cmd::Buy(BuyCmd::Link { id, reference, qty }) => inv.buy_link(id, &reference, qty),
+        Cmd::Buy(BuyCmd::Link {
+            id,
+            reference,
+            part: true,
+            ..
+        }) => inv.buy_link_part(id, &reference),
+        Cmd::Buy(BuyCmd::Link { id, reference, qty, .. }) => inv.buy_link(id, &reference, qty),
         Cmd::Buy(BuyCmd::Pack { id, pack }) => inv.buy_pack(id, pack),
         Cmd::Buy(BuyCmd::Bucket { id, bucket }) => inv.buy_bucket(id, &bucket),
         Cmd::Buy(BuyCmd::Unlink { id, reference }) => inv.buy_unlink(id, &reference),

@@ -289,6 +289,50 @@ fn a_short_link_on_a_thing_in_portions_asks_for_the_whole_things_units() {
 }
 
 #[test]
+fn a_charger_linked_as_a_part_frees_the_unit_it_took_and_is_never_short() {
+    let (_d, mut inv) = setup();
+    inv.edit("Kart", &["qty=3".into()]).unwrap();
+    for (name, qty) in [("Pil AAA", Some(4)), ("Şarj aleti", None)] {
+        inv.add(NewNode {
+            name: name.into(),
+            kind: "item".into(),
+            parent: Some("Oda".into()),
+            qty,
+            ..Default::default()
+        })
+        .unwrap();
+    }
+    let set = inv
+        .buy_add(&json!({"name": "Cells and charger", "qty": 1}), None)
+        .unwrap()["purchase"]["id"]
+        .as_i64()
+        .unwrap();
+    inv.buy_pack(set, 8).unwrap();
+    inv.buy_link(set, "Kart", Some(3)).unwrap();
+    inv.buy_link(set, "Pil AAA", Some(4)).unwrap();
+    // Linked as a unit first, as it was: the eighth unit goes to the charger.
+    let v = inv.buy_link(set, "Şarj aleti", None).unwrap();
+    assert_eq!(v["purchase"]["open_qty"], 0, "{v}");
+    let v = inv.buy_link_part(set, "Şarj aleti").unwrap();
+    assert_eq!(v["purchase"]["open_qty"], 1, "{v}");
+    let charger = v["purchase"]["linked"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|l| l["node"]["name"] == "Şarj aleti")
+        .unwrap();
+    assert_eq!(charger["part"], true, "{v}");
+    assert!(charger.get("qty").is_none(), "{v}");
+    // A part is never proposed for more units.
+    let v = inv.buy_pack(set, 8).unwrap();
+    assert!(v.get("short").is_none(), "{v}");
+    let shown = inv.show("Şarj aleti", false).unwrap();
+    let p = &shown["purchases"][0];
+    assert_eq!(p["part"], true, "{shown}");
+    assert!(p["linked_qty"].is_null(), "{shown}");
+}
+
+#[test]
 fn a_reimport_with_a_new_price_updates_the_line_and_keeps_its_links() {
     let (d, mut inv) = setup();
     inv.buy_import(&export(&d, "1999.00")).unwrap();

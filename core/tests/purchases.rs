@@ -208,6 +208,32 @@ fn a_pack_cannot_shrink_below_what_is_already_linked() {
 }
 
 #[test]
+fn a_pack_set_after_a_link_names_the_link_left_short_with_its_command() {
+    let (_d, mut inv) = setup();
+    inv.edit("Kart", &["qty=20".into()]).unwrap();
+    let cells = inv
+        .buy_add(
+            &json!({"name": "Button cells, 20-pack", "qty": 1}),
+            Some("Kart"),
+        )
+        .unwrap()["purchase"]["id"]
+        .as_i64()
+        .unwrap();
+    let v = inv.buy_pack(cells, 20).unwrap();
+    let short = &v["short"][0];
+    assert_eq!(short["linked"], 1, "{v}");
+    assert_eq!(short["stands_for"], 20, "{v}");
+    let kart = short["node"]["id"].as_i64().unwrap();
+    let command = format!("ev buy link {cells} #{kart} --qty 20");
+    assert_eq!(short["command"], command.as_str(), "{v}");
+    // Run as given, it settles the line, and the next answer has nothing short.
+    inv.buy_link(cells, &format!("#{kart}"), Some(20)).unwrap();
+    let v = inv.buy_pack(cells, 20).unwrap();
+    assert!(v.get("short").is_none(), "{v}");
+    assert_eq!(v["purchase"]["open_qty"], 0, "{v}");
+}
+
+#[test]
 fn a_reimport_with_a_new_price_updates_the_line_and_keeps_its_links() {
     let (d, mut inv) = setup();
     inv.buy_import(&export(&d, "1999.00")).unwrap();

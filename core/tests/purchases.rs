@@ -234,6 +234,26 @@ fn a_pack_set_after_a_link_names_the_link_left_short_with_its_command() {
 }
 
 #[test]
+fn units_used_before_they_were_recorded_settle_the_purchase_account() {
+    let (_d, mut inv) = setup();
+    inv.edit("Kart", &["qty=17".into()]).unwrap();
+    // Twenty bought, seventeen recorded: three unaccounted.
+    inv.buy_add(&json!({"name": "Button cells", "qty": 20}), Some("Kart"))
+        .unwrap();
+    inv.add(NewNode {
+        of: Some("Kart".into()),
+        gone: Some("used".into()),
+        qty: Some(3),
+        ..Default::default()
+    })
+    .unwrap();
+    let thing = &inv.show("Kart", false).unwrap()["thing"];
+    assert_eq!(thing["bought"], 20, "{thing}");
+    assert_eq!(thing["gone"]["used"], 3, "{thing}");
+    assert_eq!(thing["unaccounted"], 0, "{thing}");
+}
+
+#[test]
 fn a_reimport_with_a_new_price_updates_the_line_and_keeps_its_links() {
     let (d, mut inv) = setup();
     inv.buy_import(&export(&d, "1999.00")).unwrap();

@@ -1466,8 +1466,9 @@ impl Inventory {
 
 /// A pack below 1, or one that would leave fewer units than are already linked, is refused.
 /// The links of a line in packs that hold fewer units than their thing stands for, each with
-/// what it would hold and the `ev buy link` that gives it; what is open on the line bounds
-/// them, taken in link order.
+/// what it would hold and the `ev buy link` that gives it. A thing kept in several records
+/// stands for all of them (gone ones too) less what any line links to them already, so the
+/// command leaves its account settled; what is open on the line bounds them, in link order.
 fn short_links(conn: &Connection, id: i64) -> Result<Vec<Value>> {
     let p = purchase_json(conn, id)?;
     if p["pack"].as_i64().unwrap_or(1) <= 1 {
@@ -1487,10 +1488,12 @@ fn short_links(conn: &Connection, id: i64) -> Result<Vec<Value>> {
             break;
         }
         let n = crate::store::load(conn, node)?;
-        let wants = crate::portions::units(&n).min(linked + open);
-        if wants <= linked {
+        let missing = crate::portions::accounted(conn, &n)?
+            - crate::portions::bought(conn, &n)?.unwrap_or(0);
+        if missing < 1 {
             continue;
         }
+        let wants = linked + missing.min(open);
         open -= wants - linked;
         short.push(json!({
             "node": crate::store::brief(conn, node)?,

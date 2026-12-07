@@ -355,6 +355,20 @@ pub(crate) fn across(
     Ok(out)
 }
 
+/// The units a thing's purchases should account for, as `thing_json` counts them: every record
+/// of it, live, lost or gone, but a portion that joined another (its units are counted there).
+pub(crate) fn accounted(conn: &Connection, n: &Node) -> Result<i64> {
+    let mut sum = 0;
+    for m in members(conn, n)? {
+        let p = load(conn, m)?;
+        if p.state == State::Gone && p.disposition == Some(crate::model::Disposition::Merged) {
+            continue;
+        }
+        sum += units(&p);
+    }
+    Ok(sum)
+}
+
 /// Units the thing's purchases account for: the units linked on any of its records.
 pub(crate) fn bought(conn: &Connection, n: &Node) -> Result<Option<i64>> {
     let mut total = 0;

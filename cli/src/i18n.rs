@@ -1820,6 +1820,7 @@ static TR: &[(&str, &str)] = &[
     ("the set: kit {}", "setin tamamı: {} kiti"),
     ("[returned]", "[iade]"),
     ("({} units each)", "(her biri {} adet)"),
+    ("came with the line", "setle birlikte geldi"),
     ("seller", "satıcı"),
     ("order", "sipariş"),
     ("order page", "sipariş sayfası"),

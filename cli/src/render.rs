@@ -686,6 +686,11 @@ pub(crate) fn purchase_brief(p: &Value) -> String {
     if let Some(sh) = p["shop"].as_str() {
         parts.push(sh.to_string());
     }
+    // A part that came with the line: no unit and no price of its own.
+    if p["part"] == true {
+        parts.push(t("came with the line").to_string());
+        return parts.join(" · ");
+    }
     let qty = p["linked_qty"]
         .as_i64()
         .unwrap_or(p["qty"].as_i64().unwrap_or(1));
@@ -828,6 +833,11 @@ pub(crate) fn purchase_line(p: &Value) -> String {
     if let Some(sh) = p["shop"].as_str() {
         parts.push(sh.to_string());
     }
+    // A part that came with the line: no unit and no price of its own.
+    if p["part"] == true {
+        parts.push(format!("{} · {}", s(p, "name"), t("came with the line")));
+        return parts.join("  ");
+    }
     let qty = p["linked_qty"]
         .as_i64()
         .unwrap_or(p["qty"].as_i64().unwrap_or(1));
@@ -955,12 +965,17 @@ fn purchase(out: &mut String, p: &Value) {
         } else {
             String::new()
         };
+        // A part that came with the line takes no unit of it.
+        let units = if l["part"] == true {
+            format!("  {}", t("came with the line"))
+        } else {
+            format!(" ×{}", l["qty"])
+        };
         let _ = writeln!(
             out,
-            "  → #{} {} ×{}{gone}",
+            "  → #{} {}{units}{gone}",
             l["node"]["id"],
             s(&l["node"], "path_text"),
-            l["qty"]
         );
     }
     for d in p["documents"].as_array().into_iter().flatten() {

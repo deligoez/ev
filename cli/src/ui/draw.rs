@@ -227,7 +227,11 @@ impl App {
             let proto = small.and_then(|img| {
                 budget
                     .and_then(|b| crate::ui::pictures::capped_kitty(picker, &img, area, b))
-                    .or_else(|| picker.new_protocol(img, area.into(), Resize::Fit(None)).ok())
+                    .or_else(|| {
+                        picker
+                            .new_protocol(img, area.into(), Resize::Fit(None))
+                            .ok()
+                    })
             });
             self.thumbs.insert(key.clone(), proto);
         }

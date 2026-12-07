@@ -254,6 +254,41 @@ fn units_used_before_they_were_recorded_settle_the_purchase_account() {
 }
 
 #[test]
+fn a_short_link_on_a_thing_in_portions_asks_for_the_whole_things_units() {
+    let (_d, mut inv) = setup();
+    inv.edit("Kart", &["qty=15".into()]).unwrap();
+    let cells = inv
+        .buy_add(
+            &json!({"name": "Button cells, 20-pack", "qty": 1}),
+            Some("Kart"),
+        )
+        .unwrap()["purchase"]["id"]
+        .as_i64()
+        .unwrap();
+    // Two more in another place, three used before they were recorded: twenty in all.
+    inv.add(NewNode {
+        of: Some("Kart".into()),
+        parent: Some("Matkap".into()),
+        qty: Some(2),
+        ..Default::default()
+    })
+    .unwrap();
+    inv.add(NewNode {
+        of: Some("#4".into()),
+        gone: Some("used".into()),
+        qty: Some(3),
+        ..Default::default()
+    })
+    .unwrap();
+    let v = inv.buy_pack(cells, 20).unwrap();
+    assert_eq!(v["short"][0]["stands_for"], 20, "{v}");
+    let kart = v["short"][0]["node"]["id"].as_i64().unwrap();
+    inv.buy_link(cells, &format!("#{kart}"), Some(20)).unwrap();
+    let thing = &inv.show("#4", false).unwrap()["thing"];
+    assert_eq!(thing["unaccounted"], 0, "{thing}");
+}
+
+#[test]
 fn a_reimport_with_a_new_price_updates_the_line_and_keeps_its_links() {
     let (d, mut inv) = setup();
     inv.buy_import(&export(&d, "1999.00")).unwrap();

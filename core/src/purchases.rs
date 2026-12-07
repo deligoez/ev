@@ -1488,8 +1488,8 @@ fn short_links(conn: &Connection, id: i64) -> Result<Vec<Value>> {
             break;
         }
         let n = crate::store::load(conn, node)?;
-        let missing = crate::portions::accounted(conn, &n)?
-            - crate::portions::bought(conn, &n)?.unwrap_or(0);
+        let missing =
+            crate::portions::accounted(conn, &n)? - crate::portions::bought(conn, &n)?.unwrap_or(0);
         if missing < 1 {
             continue;
         }

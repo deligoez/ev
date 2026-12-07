@@ -460,7 +460,10 @@ person's 8-pack is kept in two boxes, or a charger set's AA and AAA cells are se
 set the line's units per bought quantity with `ev buy pack <line> <n>` and link each record with
 `ev buy link <line> <ref> --qty <its units>`; never leave the purchase as prose in a note. A
 link made before the pack keeps the units it held: `ev buy pack` lists each one left short under
-`short`, with the `ev buy link … --qty` that raises it — ask, and run it on a yes.
+`short`, with the `ev buy link … --qty` that raises it — ask, and run it on a yes. A part that
+came with such a line and is not one of its units (the set's charger, its case) is linked with
+`ev buy link <line> <ref> --part`: it takes no unit, and run on a record linked already it frees
+the unit it took.
 
 **When `ev add`, `ev found` or an `ev edit` that sets make or model prints "Could be one of
 these purchases", ask about the first one while the thing is in hand** ("is this the one bought

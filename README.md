@@ -398,7 +398,9 @@ restart — or is fixed with `ev settings theme dark|light`. `ev ui` reopens the
 left — the same nodes open, the same headings closed, the same node selected — and
 `ev settings resume off` starts it fresh at the top. Photos are drawn with the terminal's
 picture protocol (kitty, iTerm2, sixel) when it reports one, else with half blocks; the Settings
-tab says which and why, and `ev ui --probe` prints the terminal's answers. Settings
+tab says which and why, and `ev ui --probe` prints the terminal's answers. Over SSH or inside
+the herdr multiplexer a photo is sent with fewer pixels and scaled up by the terminal, so it
+stays fast and shows at all. Settings
 live in `~/.ev/settings.json`, outside the database; JSON output stays English.
 
 ## Documents

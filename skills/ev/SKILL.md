@@ -458,7 +458,9 @@ brought is listed under `left` — ask whether to remove it.
 **A pack or set whose units went into several records is one line, sized once.** When the
 person's 8-pack is kept in two boxes, or a charger set's AA and AAA cells are separate records,
 set the line's units per bought quantity with `ev buy pack <line> <n>` and link each record with
-`ev buy link <line> <ref> --qty <its units>`; never leave the purchase as prose in a note.
+`ev buy link <line> <ref> --qty <its units>`; never leave the purchase as prose in a note. A
+link made before the pack keeps the units it held: `ev buy pack` lists each one left short under
+`short`, with the `ev buy link … --qty` that raises it — ask, and run it on a yes.
 
 **When `ev add`, `ev found` or an `ev edit` that sets make or model prints "Could be one of
 these purchases", ask about the first one while the thing is in hand** ("is this the one bought

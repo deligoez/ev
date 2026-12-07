@@ -1,1 +1,18 @@
 Draft for the next release.
+
+## Photos and the mouse in `ev ui` over SSH and inside a multiplexer
+
+Run over SSH inside the herdr multiplexer, `ev ui` showed a narrow photo but never a wide one,
+and after such a photo mouse clicks stopped reaching it until it was restarted. In a terminal
+without herdr everything worked. A kitty picture is sent as raw pixels, fitted to the pane, in
+4 KB pieces; a wide photo full screen is 5 to 10 MB of them, and herdr dropped a transmission
+much past 4 MB, losing the mouse mode with it.
+
+`ev ui` now keeps a photo to about 3 MB of kitty data when it runs over SSH (`SSH_CONNECTION`
+or `SSH_TTY`) or inside herdr (`HC_TERMINAL_SOCKET`): a photo that would send more is sent with
+fewer pixels and the terminal scales it up to the same cells, slightly softer and much faster
+over a network. In a terminal of its own a photo keeps every pixel. This needs ratatui-image
+12.0.0, whose kitty placements give their size in cells.
+
+And after every frame that sends a new picture, `ev ui` turns mouse capture on again, so a
+multiplexer that loses it on a picture no longer leaves `ev ui` deaf to clicks.

@@ -32,6 +32,18 @@ that fixes them.
   says which links now hold fewer units than their thing stands for and gives the `ev buy link
   … --qty` command for each (or offers to raise them), instead of leaving the mismatch to be
   found later.
+- **Inside the herdr multiplexer, wide photos do not show and the mouse stops working after
+  one (herdr's, not ev's; an ev-side hardening is open).** `ev ui` over SSH in Ghostty inside
+  herdr picks kitty correctly (`ev ui --probe`: acknowledged, cell size known), and a narrow
+  photo (1344×2576) shows, but wider ones (1932×2576, 4032×3024) never do; after such a
+  picture, mouse clicks no longer reach `ev ui` until it is restarted. In Ghostty over plain SSH
+  without herdr every photo shows and clicks keep working, so herdr loses its place in a long
+  kitty transmission (ratatui-image sends raw RGBA, fitted to the pane, in 4 KB base64 chunks;
+  a wider photo is a longer sequence) and the mouse mode with it. Possible ev-side hardening,
+  to be proposed, not decided: send fewer pixels and let the terminal scale up, or deflate the
+  transmission (`o=z`; ratatui-image only enables it on a Picker built by its own query, which
+  `ev ui` does not use); and turn mouse capture on again on a resize or when a full-screen
+  picture closes, so a multiplexer that drops it does not leave `ev ui` deaf until a restart.
 
 - **A root the inventory never inflects is still cut to a shorter written word.** `kapı` →
   `kap`, `veri` → `ver`, `mini` → `min`, `yani` → `yan`, `boya` → `boy`, `powerline` →

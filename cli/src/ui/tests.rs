@@ -2539,3 +2539,17 @@ fn the_series_grid_shares_one_budget_and_each_tile_keeps_its_cells() {
     // An 8×8 picture is 341 bytes of base64; five tiles share 500, so each is sent smaller.
     assert_eq!(tiles(Some(500)), tiles(None));
 }
+
+#[test]
+fn a_small_photo_is_decoded_at_its_own_size_and_a_large_one_scaled_down() {
+    let dir = tempfile::tempdir().unwrap();
+    let small = picture(&dir, "small.png");
+    let img = super::decode_photo(small.to_str().unwrap()).unwrap();
+    assert_eq!((img.width(), img.height()), (8, 8));
+    let large = dir.path().join("large.png");
+    image::RgbImage::from_pixel(3200, 1600, image::Rgb([1, 2, 3]))
+        .save(&large)
+        .unwrap();
+    let img = super::decode_photo(large.to_str().unwrap()).unwrap();
+    assert_eq!((img.width(), img.height()), (1600, 800));
+}

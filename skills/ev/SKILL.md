@@ -148,7 +148,9 @@ a portion, an ordinary record with its own count, and the portions share what th
    label maker): `ev add --of <x> --qty 4 --in <place>`, never a new `ev add` with the fields
    copied by hand. The same goes for a consumable replaced with the same one (a tape cassette
    used up, a new one put in): `ev gone <old> --as used`, then `ev add --of <old> --in <place>`;
-   `--of` takes the gone record. Two records you see are one thing (the same name in two places, which
+   `--of` takes the gone record. Units of a known thing used up before they were ever recorded
+   (a 20-pack with 17 recorded, 3 used before the tour): `ev add --of <x> --gone used --qty 3`,
+   one step, no place. Two records you see are one thing (the same name in two places, which
    `ev audit` points out with `ev join`): propose it, and on the person's word
    `ev join <a> <b>`; a different make or model is refused — ask which is right first; one
    that turns out a thing of its own after all leaves with `ev unjoin <x>`. Portions

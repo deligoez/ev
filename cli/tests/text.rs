@@ -359,6 +359,46 @@ fn buy_add_shows_the_line_its_order_and_the_thing_it_is_linked_to() {
 }
 
 #[test]
+fn a_part_link_reads_as_came_with_the_line_with_no_units_or_price() {
+    let h = Home::new();
+    h.run(
+        &[
+            "buy",
+            "add",
+            "LED set",
+            "--paid",
+            "100",
+            "--currency",
+            "TRY",
+            "--for",
+            "Kırmızı LED 5 mm",
+        ],
+        None,
+    );
+    let s = h.text(&["buy", "link", "1", "Aktif buzzer", "--part"]);
+    assert!(
+        s.contains("\n  → #7 Ev › Oda › D › D-B1 › Aktif buzzer  came with the line\n"),
+        "{s}"
+    );
+    let show = h.text(&["show", "Aktif buzzer"]);
+    assert!(
+        show.contains("\n  bought: #1  LED set · came with the line\n"),
+        "{show}"
+    );
+    // A count says units; a part takes none.
+    let out = Command::cargo_bin("ev")
+        .unwrap()
+        .env_remove("EV_DB")
+        .env("EV_CONFIG", h.dir.path().join("settings.json"))
+        .arg("--db")
+        .arg(h.dir.path().join("ev.db"))
+        .args(["buy", "link", "1", "Aktif buzzer", "--part", "--qty", "1"])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(2));
+}
+
+#[test]
 fn buy_for_ranks_the_lines_with_their_reasons_and_add_offers_them() {
     let h = Home::new();
     h.run(

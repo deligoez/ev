@@ -37,9 +37,10 @@ that fixes them.
   herdr picks kitty correctly (`ev ui --probe`: acknowledged, cell size known), and a narrow
   photo (1344×2576) shows, but wider ones (1932×2576, 4032×3024) never do; after such a
   picture, mouse clicks no longer reach `ev ui` until it is restarted. In Ghostty over plain SSH
-  without herdr every photo shows and clicks keep working, so herdr loses its place in a long
-  kitty transmission (ratatui-image sends raw RGBA, fitted to the pane, in 4 KB base64 chunks;
-  a wider photo is a longer sequence) and the mouse mode with it. Possible ev-side hardening,
+  without herdr every photo shows and clicks keep working, so the fault is in herdr. Suspected,
+  not yet shown: herdr loses its place in a long kitty transmission (ratatui-image sends raw
+  RGBA, fitted to the pane, in 4 KB base64 chunks; a wider photo is a longer sequence) and the
+  mouse mode with it; a small-window test would confirm it. Possible ev-side hardening,
   to be proposed, not decided: send fewer pixels and let the terminal scale up, or deflate the
   transmission (`o=z`; ratatui-image only enables it on a Picker built by its own query, which
   `ev ui` does not use); and turn mouse capture on again on a resize or when a full-screen

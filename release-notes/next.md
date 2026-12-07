@@ -16,3 +16,17 @@ over a network. In a terminal of its own a photo keeps every pixel. This needs r
 
 And after every frame that sends a new picture, `ev ui` turns mouse capture on again, so a
 multiplexer that loses it on a picture no longer leaves `ev ui` deaf to clicks.
+
+The marked photo series' grid (`m`, then `g`) sends every tile on screen in the same frame, so
+there the tiles share one photo's budget between them.
+
+A photo smaller than the pane is no longer enlarged when it is opened: `ev ui` decoded every
+photo to 1,600 pixels a side, a small one too, and kept and sent it at that size.
+
+## Units used up before they were recorded
+
+A pack of twenty cells with seventeen recorded and three used before the tour had no one-step
+record: `ev add --of` with `--gone` was refused, so the three were added to a place they were
+not in and then marked gone, two events for one fact. `ev add --of <ref> --gone used --qty 3`
+now adds them as a gone portion of the same thing, in no place, and the purchase account counts
+them.

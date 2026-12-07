@@ -18,14 +18,6 @@ that fixes them.
   find the document and silently finds none. Expected: a file under the data directory is kept
   relative to it, like photos and documents (`ev_store`), and output as a full path; existing
   absolute paths under a data directory are rewritten on migration.
-- **Units of a known thing used up before they were recorded cannot be added in one step.** A
-  20-pack of button cells: 17 are recorded, the person says 3 were used before the tour, and
-  the purchase account reads "3 unaccounted". `ev add --of <ref> --gone used --qty 3` is
-  refused by the argument parser (`--gone` conflicts with `--of`, `cli/src/main.rs`). The
-  workaround is `ev add --of <ref> --qty 3 --in <place>` then `ev gone <ref> --as used --qty 3`:
-  three units that are not there stand in the place for a moment, and one fact writes two
-  history events. Expected: `--of` with `--gone` adds a gone portion of the same thing, one
-  event, no place needed.
 - **`ev buy pack` leaves an existing link at its old quantity.** A line linked to a thing with
   qty 1, then `ev buy pack <line> 20`: the link stays at 1 unit and the account says "bought 1,
   16 too many" until `ev buy link <line> <ref> --qty 20` is run again. Expected: the answer

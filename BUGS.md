@@ -18,12 +18,6 @@ that fixes them.
   find the document and silently finds none. Expected: a file under the data directory is kept
   relative to it, like photos and documents (`ev_store`), and output as a full path; existing
   absolute paths under a data directory are rewritten on migration.
-- **`ev buy pack` leaves an existing link at its old quantity.** A line linked to a thing with
-  qty 1, then `ev buy pack <line> 20`: the link stays at 1 unit and the account says "bought 1,
-  16 too many" until `ev buy link <line> <ref> --qty 20` is run again. Expected: the answer
-  says which links now hold fewer units than their thing stands for and gives the `ev buy link
-  … --qty` command for each (or offers to raise them), instead of leaving the mismatch to be
-  found later.
 - **A set split into units with `ev buy pack` has no place for a part that is not a unit.** A
   line for a charger with 8 cells (4 AA + 4 AAA) was given `ev buy pack <line> 8`, and the cells
   were linked with `--qty` (3 AAA, 4 AA). `ev buy link <line> <charger>` then took 1 of the 8

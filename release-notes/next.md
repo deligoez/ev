@@ -30,3 +30,11 @@ record: `ev add --of` with `--gone` was refused, so the three were added to a pl
 not in and then marked gone, two events for one fact. `ev add --of <ref> --gone used --qty 3`
 now adds them as a gone portion of the same thing, in no place, and the purchase account counts
 them.
+
+## A pack set after a link
+
+A line linked to a thing as one unit and then sized with `ev buy pack <line> 20` kept its link
+at one unit, and the account read "bought 1, 16 too many" until the link was made again by
+hand. `ev buy pack` now lists such links under `short`, each with what its thing stands for and
+the `ev buy link … --qty` that raises it. It does not raise them itself: which record the units
+belong to is the person's call.

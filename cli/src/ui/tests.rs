@@ -1063,6 +1063,35 @@ fn the_selected_node_shows_its_photo_panel() {
 }
 
 #[test]
+fn a_frame_that_sends_a_new_picture_turns_the_mouse_on_again_and_a_redraw_does_not() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut inv = Inventory::open(&dir.path().join("ev.db")).unwrap();
+    inv.add(NewNode {
+        name: "Ev".into(),
+        kind: "home".into(),
+        ..Default::default()
+    })
+    .unwrap();
+    let photo = dir.path().join("p.png");
+    image::RgbImage::from_pixel(64, 32, image::Rgb([200, 50, 50]))
+        .save(&photo)
+        .unwrap();
+    inv.photo_add("Ev", &photo, None, None).unwrap();
+    let mut app = app_tr(inv);
+    app.picker = Some(Picker::halfblocks());
+    let mut term = Terminal::new(TestBackend::new(120, 40)).unwrap();
+    term.draw(|f| app.draw(f)).unwrap();
+    assert!(std::mem::take(&mut app.pictures_sent));
+    // The same picture in the same place is not sent again.
+    term.draw(|f| app.draw(f)).unwrap();
+    assert!(!app.pictures_sent);
+    // Full screen is a new area, so a new transmission.
+    app.fullscreen = true;
+    term.draw(|f| app.draw(f)).unwrap();
+    assert!(app.pictures_sent);
+}
+
+#[test]
 fn a_photo_is_decoded_off_the_loop_and_shown_when_it_is_back() {
     let dir = tempfile::tempdir().unwrap();
     let mut inv = Inventory::open(&dir.path().join("ev.db")).unwrap();

@@ -202,3 +202,68 @@ fn a_moved_data_directory_brings_and_takes_back_its_product_pictures() {
     let v = inv.buy_unlink(1, "Televizyon").unwrap();
     assert_eq!(v["taken_back"][0]["type"], "image", "{v}");
 }
+
+#[test]
+fn schema_38_keeps_product_pictures_found_in_the_store_relative() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("ev.db");
+    let here = |name: &str| dir.path().join("purchases/shop/raw/images").join(name);
+    picture(&here("a.jpg"));
+    picture(&here("b.jpg"));
+    // Imported on another machine: absolute under its data directory. `b` was imported here
+    // too (kept relative) and brought from there; `gone` has no file in this store.
+    let old = "/old/home/.ev/purchases/shop/raw/images";
+    {
+        let mut inv = Inventory::open(&db).unwrap();
+        shop_line(
+            &mut inv,
+            &[
+                &format!("{old}/a.jpg"),
+                &format!("{old}/b.jpg"),
+                here("b.jpg").to_str().unwrap(),
+                &format!("{old}/gone.jpg"),
+            ],
+        );
+    }
+    {
+        let c = rusqlite::Connection::open(&db).unwrap();
+        c.execute_batch(
+            "UPDATE purchase_attachments SET brought_to = 2 WHERE data LIKE '%/old/%b.jpg%';
+             PRAGMA user_version = 37;",
+        )
+        .unwrap();
+    }
+    let mut inv = Inventory::open(&db).unwrap();
+    let c = rusqlite::Connection::open(&db).unwrap();
+    let rows: Vec<(String, Option<i64>)> = c
+        .prepare("SELECT data, brought_to FROM purchase_attachments ORDER BY id")
+        .unwrap()
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    let file = |d: &str| serde_json::from_str::<serde_json::Value>(d).unwrap()["file"].clone();
+    let kept: Vec<_> = rows.iter().map(|(d, b)| (file(d), *b)).collect();
+    assert_eq!(
+        kept,
+        [
+            ("purchases/shop/raw/images/a.jpg".into(), None),
+            ("purchases/shop/raw/images/b.jpg".into(), Some(2)),
+            (format!("{old}/gone.jpg").into(), None),
+        ]
+    );
+    // The adapter run again here finds every row it wrote before.
+    let mut again = String::from(
+        r#"{"type":"purchase","source":"shop","key":"o1","name":"OLED TV","ordered_at":"2022-02-08"}"#,
+    );
+    for f in ["a.jpg", "b.jpg"] {
+        again.push('\n');
+        again.push_str(
+            &serde_json::json!({"type": "image", "source": "shop", "purchase": "o1",
+                                "file": here(f).to_str().unwrap()})
+            .to_string(),
+        );
+    }
+    let v = inv.buy_import(&again).unwrap();
+    assert_eq!(v["imported"]["attachments"], 0, "{v}");
+}

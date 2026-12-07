@@ -1227,12 +1227,19 @@ impl Inventory {
     }
 
     /// Sets how many units each bought quantity of a line holds (an 8-pack, a set), so its
-    /// units can be linked to several things.
+    /// units can be linked to several things. A link made before holds the units it held: the
+    /// answer lists under `short` each one that now holds fewer than its thing stands for (as
+    /// `ev buy link` would give it), with the command that raises it, for the person to confirm.
     pub fn buy_pack(&mut self, id: i64, pack: i64) -> Result<Value> {
         let tx = self.conn.transaction()?;
         set_pack(&tx, id, pack)?;
+        let short = short_links(&tx, id)?;
         tx.commit()?;
-        self.buy_show(id)
+        let mut v = self.buy_show(id)?;
+        if !short.is_empty() {
+            v["short"] = json!(short);
+        }
+        Ok(v)
     }
 
     /// Says what kind of purchase a line is (`BUCKETS`). A line linked to a thing stays a thing's
@@ -1458,6 +1465,43 @@ impl Inventory {
 }
 
 /// A pack below 1, or one that would leave fewer units than are already linked, is refused.
+/// The links of a line in packs that hold fewer units than their thing stands for, each with
+/// what it would hold and the `ev buy link` that gives it; what is open on the line bounds
+/// them, taken in link order.
+fn short_links(conn: &Connection, id: i64) -> Result<Vec<Value>> {
+    let p = purchase_json(conn, id)?;
+    if p["pack"].as_i64().unwrap_or(1) <= 1 {
+        return Ok(Vec::new());
+    }
+    let mut open = p["open_qty"].as_i64().unwrap_or(0);
+    let links: Vec<(i64, i64)> = {
+        let mut stmt = conn.prepare(
+            "SELECT node_id, qty FROM purchase_links WHERE purchase_id = ?1 ORDER BY rowid",
+        )?;
+        stmt.query_map([id], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<std::result::Result<_, _>>()?
+    };
+    let mut short = Vec::new();
+    for (node, linked) in links {
+        if open < 1 {
+            break;
+        }
+        let n = crate::store::load(conn, node)?;
+        let wants = crate::portions::units(&n).min(linked + open);
+        if wants <= linked {
+            continue;
+        }
+        open -= wants - linked;
+        short.push(json!({
+            "node": crate::store::brief(conn, node)?,
+            "linked": linked,
+            "stands_for": wants,
+            "command": format!("ev buy link {id} #{node} --qty {wants}"),
+        }));
+    }
+    Ok(short)
+}
+
 fn set_pack(conn: &Connection, id: i64, pack: i64) -> Result<()> {
     if pack < 1 {
         return Err(usage("purchase_pack_below_one", Value::Null));

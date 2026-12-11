@@ -7,6 +7,13 @@ that fixes them.
 ## Open
 
 
+- **A parent whose every child place is reviewed still shows unreviewed in the ui.** Reviews
+  are recorded per place, and a furniture/compartment node that only holds drawers has no
+  review of its own, so the ui colors the drawers green but keeps the parent gray even when
+  nothing is left inside it. Expected: a parent rolls its children's tour status up (green
+  when every child place is toured, and the rollup cleared again when a child changes), or
+  the ui otherwise marks fully toured parents. Found 2026-12-11 while touring a Kallax
+  compartment whose both drawers are toured.
 - **A root the inventory never inflects is still cut to a shorter written word.** `kapı` →
   `kap`, `veri` → `ver`, `mini` → `min`, `yani` → `yan`, `boya` → `boy`, `powerline` →
   `power`: the word reads as that word plus a valid ending (`kap`+`ı`), and no other written

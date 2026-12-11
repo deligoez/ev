@@ -162,6 +162,31 @@ fn next_notes_a_task_that_settles_moves_but_never_one_only_because_its_places_ar
     assert_eq!(kinds, ["settles_moves"], "{hints}");
 }
 
+#[test]
+fn a_task_in_progress_starts_at_the_place_being_counted_and_lists_counted_ones_last() {
+    let (_d, mut inv) = setup();
+    add(&mut inv, "Orta", "container", Some("K1"), Some("K1-O"));
+    let places: Vec<String> = ["K1-U", "K1-A", "K1-O"].map(Into::into).to_vec();
+    let task = inv
+        .task_add("Çekmeceleri say", "dağınık", &places, None)
+        .unwrap()["id"]
+        .as_i64()
+        .unwrap();
+    inv.task_set(task, "doing", None).unwrap();
+    // The first by id counted already, the second being counted, the third not yet.
+    photo_now(&mut inv, "K1-U");
+    inv.review("K1-U", "toured", None).unwrap();
+    inv.review("K1-A", "counting", None).unwrap();
+    let next = inv.next().unwrap();
+    let order: Vec<&str> = next["task"]["places"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p["node"]["code"].as_str().unwrap())
+        .collect();
+    assert_eq!(order, ["K1-A", "K1-O", "K1-U"], "{next}");
+}
+
 /// A whole photo of `place` taken now, so a tour of it finds its photo current.
 fn photo_now(inv: &mut Inventory, place: &str) {
     let dir = tempfile::tempdir().unwrap();

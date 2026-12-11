@@ -687,6 +687,9 @@ fn task_json(conn: &Connection, id: i64) -> Result<Value> {
         "note": note,
         "due": due,
         "days_left": days_left,
+        // How many of its places are counted (toured or left as is): a fact, not how much of
+        // the task is left, since a task is often work on counted places.
+        "places_counted": nodes.iter().filter(|n| pickup_order(n) == 2).count(),
         "nodes": nodes,
         "created_at": created,
         "updated_at": updated,

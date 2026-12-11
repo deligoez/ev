@@ -115,6 +115,23 @@ fn next_says_the_goal_how_far_the_home_is_and_the_task_with_its_places() {
 }
 
 #[test]
+fn next_lists_a_tasks_places_with_their_count_counted_ones_last() {
+    let h = Home::new();
+    h.run(&["task", "edit", "1", "--on", "D-A1", "--on", "D-B1"], None);
+    h.run(&["task", "start", "1"], None);
+    h.run(&["review", "D-A1", "--as", "kept"], None);
+    h.run(&["review", "D-B1", "--as", "counting"], None);
+    let s = h.text(&["next"]);
+    assert!(
+        s.contains(
+            "     1 of 3 places counted\n     • Ev › Oda › D › D-B1 [being counted]\n     \
+             • Ev › Oda › D [not counted]\n     • Ev › Oda › D › D-A1 [left as is]\n"
+        ),
+        "{s}"
+    );
+}
+
+#[test]
 fn todo_lists_each_kind_of_waiting_work_under_its_count() {
     let h = Home::new();
     let s = h.text(&["todo"]);

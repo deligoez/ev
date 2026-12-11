@@ -6,9 +6,6 @@ that fixes them.
 
 ## Open
 
-- **Nothing shows how many of a task's places are counted.** A task's title said "9 drawers"
-  with 5 left to count; `ev next` could say it itself (proposed, not decided: in counted-of-all
-  words, never "left", since a task on counted places is not done when all are counted).
 
 - **A root the inventory never inflects is still cut to a shorter written word.** `kapı` →
   `kap`, `veri` → `ver`, `mini` → `min`, `yani` → `yan`, `boya` → `boy`, `powerline` →

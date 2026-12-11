@@ -612,6 +612,17 @@ fn task_nodes(conn: &Connection, task: i64) -> Result<Vec<i64>> {
     )
 }
 
+/// Where a task's places are picked up, the same everywhere they are listed: one being counted
+/// first, then those not counted, then counted ones (still listed: a task is often work on a
+/// counted place). A task's places carry no order of the person's, so this changes no plan.
+fn pickup_order(place: &Value) -> u8 {
+    match place["review"]["status"].as_str() {
+        Some("counting") => 0,
+        None | Some("raw") => 1,
+        Some(_) => 2,
+    }
+}
+
 /// A `tasks` row: title, why, status, note, created, updated, closed, due.
 type TaskRow = (
     String,
@@ -645,7 +656,7 @@ fn task_json(conn: &Connection, id: i64) -> Result<Value> {
         )
         .optional()?
         .ok_or_else(|| not_found("task_not_found", json!({ "id": id })))?;
-    let nodes = task_nodes(conn, id)?
+    let mut nodes = task_nodes(conn, id)?
         .into_iter()
         .map(|n| {
             let b = brief(conn, n)?;
@@ -654,6 +665,7 @@ fn task_json(conn: &Connection, id: i64) -> Result<Value> {
             Ok(v)
         })
         .collect::<Result<Vec<_>>>()?;
+    nodes.sort_by_key(pickup_order);
     // Position among the unfinished tasks, 1-based, which is what the person answers with.
     let position: Option<i64> = if matches!(status.as_str(), "open" | "doing") {
         Some(conn.query_row(
@@ -1964,14 +1976,8 @@ impl Inventory {
                     p["while_there"] = while_there(&self.conn, n, &todo, &uncovered, &unvalued)?;
                     places.push(p);
                 }
-                // Where to pick up first: a place being counted, then one not counted yet, then
-                // one counted (still listed: a task is often work on a counted place). A task's
-                // places carry no order of the person's, so this changes no plan.
-                places.sort_by_key(|p| match p["review"]["status"].as_str() {
-                    Some("counting") => 0,
-                    None | Some("raw") => 1,
-                    Some(_) => 2,
-                });
+                // In the order of the task's `nodes` above.
+                places.sort_by_key(pickup_order);
                 let mut grids_seen: Vec<Value> = Vec::new();
                 for p in &mut places {
                     if let Some(o) = p.as_object_mut() {

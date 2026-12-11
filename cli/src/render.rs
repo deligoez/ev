@@ -493,8 +493,24 @@ fn task_line(out: &mut String, t_: &Value) {
         let _ = writeln!(out, "     {}", due_text(d, days));
     }
     let _ = writeln!(out, "     {}", tf("why: {}", &[&s(t_, "why")]));
-    for n in t_["nodes"].as_array().into_iter().flatten() {
-        let _ = writeln!(out, "     • {}", s(n, "path_text"));
+    let nodes = t_["nodes"].as_array().map_or(&[][..], Vec::as_slice);
+    if nodes.len() > 1 {
+        let _ = writeln!(
+            out,
+            "     {}",
+            tf(
+                "{} of {} places counted",
+                &[&t_["places_counted"], &nodes.len()]
+            )
+        );
+    }
+    for n in nodes {
+        let _ = writeln!(
+            out,
+            "     • {} {}",
+            s(n, "path_text"),
+            review_mark(&n["review"])
+        );
     }
 }
 

@@ -2051,6 +2051,7 @@ static TR: &[(&str, &str)] = &[
     ("[left as is]", "[olduğu gibi]"),
     ("[being counted]", "[sayılıyor]"),
     ("[not counted]", "[sayılmadı]"),
+    ("{} of {} places counted", "sayılan yer: {} / {}"),
     (" (in progress)", " (sürüyor)"),
     (" (done)", " (bitti)"),
     (" (dropped)", " (bırakıldı)"),

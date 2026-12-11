@@ -1958,11 +1958,22 @@ impl Inventory {
             Some(t) => {
                 let mut v = task_json(&self.conn, t)?;
                 let mut places = Vec::new();
-                let mut grids_seen: Vec<Value> = Vec::new();
                 for n in task_nodes(&self.conn, t)? {
                     let mut p = show(&self.conn, n)?;
                     p["arriving"] = json!(self.pending_into(n)?);
                     p["while_there"] = while_there(&self.conn, n, &todo, &uncovered, &unvalued)?;
+                    places.push(p);
+                }
+                // Where to pick up first: a place being counted, then one not counted yet, then
+                // one counted (still listed: a task is often work on a counted place). A task's
+                // places carry no order of the person's, so this changes no plan.
+                places.sort_by_key(|p| match p["review"]["status"].as_str() {
+                    Some("counting") => 0,
+                    None | Some("raw") => 1,
+                    Some(_) => 2,
+                });
+                let mut grids_seen: Vec<Value> = Vec::new();
+                for p in &mut places {
                     if let Some(o) = p.as_object_mut() {
                         // Said once: the task these places are for is the task above, and
                         // drawers of one compartment share its grid.
@@ -1980,7 +1991,6 @@ impl Inventory {
                         // lists).
                         o.retain(|_, x| !is_empty_value(x));
                     }
-                    places.push(p);
                 }
                 v["places"] = json!(places);
                 v["picked"] = json!(picked);

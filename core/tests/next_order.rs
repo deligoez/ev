@@ -185,6 +185,14 @@ fn a_task_in_progress_starts_at_the_place_being_counted_and_lists_counted_ones_l
         .map(|p| p["node"]["code"].as_str().unwrap())
         .collect();
     assert_eq!(order, ["K1-A", "K1-O", "K1-U"], "{next}");
+    // The task's own list of places (the text's bullets, `ev task list`) in the same order.
+    let nodes: Vec<&str> = next["task"]["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p["code"].as_str().unwrap())
+        .collect();
+    assert_eq!(nodes, order, "{next}");
 }
 
 /// A whole photo of `place` taken now, so a tour of it finds its photo current.

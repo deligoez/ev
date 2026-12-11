@@ -173,7 +173,9 @@ a portion, an ordinary record with its own count, and the portions share what th
 person, in one short paragraph, what today's task is and why, what is planned to arrive at its
 places, and how far the whole home is (`progress`). A task's places come in the order to pick
 up: the one being counted first, then those not counted, and counted ones last (marked so;
-skip them unless the task is work on them, such as labels or a grid). Then:
+skip them unless the task is work on them, such as labels or a grid), in the bullet list, in
+`task.nodes` and in the details alike; "N of M places counted" (`places_counted`) is a count,
+never "the task is done". Then:
 
 - **Ask the goal once.** If `goal` is null, ask whether they want to put things in order
   (`ev goal organize`) or only keep the records right (`ev goal track`). Under `track`, never

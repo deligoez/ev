@@ -6,14 +6,9 @@ that fixes them.
 
 ## Open
 
-- **`ev next` starts an in-progress task at a place already counted.** A task in progress lists
-  nine drawers; three are counted (toured) and one is being counted (`ev progress` says so).
-  `ev next --text` still puts the first counted drawer first, marked `[counted]`, with its full
-  contents and while-there list, so a fresh session would start there instead of at the drawer
-  being counted. Expected: the next place is one being counted, then one not counted yet;
-  counted places are left out of the task's places or shown apart. Related: nothing shows how
-  many of a task's places are left (the task's title said "9 drawers" with 5 left); `ev next`
-  could say "5 of 9 left" itself.
+- **Nothing shows how many of a task's places are counted.** A task's title said "9 drawers"
+  with 5 left to count; `ev next` could say it itself (proposed, not decided: in counted-of-all
+  words, never "left", since a task on counted places is not done when all are counted).
 
 - **A root the inventory never inflects is still cut to a shorter written word.** `kapı` →
   `kap`, `veri` → `ver`, `mini` → `min`, `yani` → `yan`, `boya` → `boy`, `powerline` →

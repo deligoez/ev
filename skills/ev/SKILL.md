@@ -171,7 +171,9 @@ a portion, an ordinary record with its own count, and the portions share what th
 
 `ev` keeps the work list, so no session starts from memory. Run `ev next` first and tell the
 person, in one short paragraph, what today's task is and why, what is planned to arrive at its
-places, and how far the whole home is (`progress`). Then:
+places, and how far the whole home is (`progress`). A task's places come in the order to pick
+up: the one being counted first, then those not counted, and counted ones last (marked so;
+skip them unless the task is work on them, such as labels or a grid). Then:
 
 - **Ask the goal once.** If `goal` is null, ask whether they want to put things in order
   (`ev goal organize`) or only keep the records right (`ev goal track`). Under `track`, never

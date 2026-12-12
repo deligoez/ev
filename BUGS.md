@@ -7,6 +7,18 @@ that fixes them.
 ## Open
 
 
+- **The `f` numbers of an open series shift when a picture drops out of it.** Nine pictures
+  sent with `focus --file` came back as `f69`..`f77`; a few minutes later, with the series never
+  closed, `focus --list` showed the same nine as `f68`..`f76` and the next cut took `f77` again.
+  One earlier picture had left the list, apparently with no command asking for it. Numbers
+  already quoted to the person then point at the neighbouring picture. Expected: an `f` number
+  is kept until the series is closed, as frame numbers are (a missing picture leaves a gap).
+  Found 2026-12-12 in 0.34.2.
+- **`kit link` cannot say how many of a record's units belong to the kit.** A record of 29 alike
+  parts, 19 of them from the kit and 10 bought apart, links whole: the part shows `29/20` with a
+  check mark, and the one that is really missing is hidden. Splitting it is no way out, since
+  alike portions in one place join. Expected: `ev kit link <kit> <n> <record> --qty 19`, as
+  `buy link --qty` does. Found 2026-12-12 in 0.34.2.
 - **The ui panics while rendering placement after portion moves into nested containers.**
   `thread 'main' panicked at core/src/placement.rs:485:43: no entry found for key` — the ui
   process died (run with `RUST_BACKTRACE=1` for a backtrace). Happened right after several

@@ -29,6 +29,11 @@ that fixes them.
   when every child place is toured, and the rollup cleared again when a child changes), or
   the ui otherwise marks fully toured parents. Found 2026-12-11 while touring a Kallax
   compartment whose both drawers are toured.
+- **Several tags given in one string are stored as one malformed tag.** `ev edit --stdin` with
+  `"tags": "+a,+b"` is accepted and stores the single tag `a,+b`; `"a,b"` without the plus is
+  refused with a clear message. Expected: split on the comma, or refuse a comma or a plus
+  inside a tag and point to the array form (`["+a", "+b"]`). `ev audit` could list tags that
+  already hold one. Found 2026-12-12 in 0.34.2.
 - **A root the inventory never inflects is still cut to a shorter written word.** `kapı` →
   `kap`, `veri` → `ver`, `mini` → `min`, `yani` → `yan`, `boya` → `boy`, `powerline` →
   `power`: the word reads as that word plus a valid ending (`kap`+`ı`), and no other written

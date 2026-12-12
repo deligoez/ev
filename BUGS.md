@@ -7,6 +7,14 @@ that fixes them.
 ## Open
 
 
+- **The ui panics while rendering placement after portion moves into nested containers.**
+  `thread 'main' panicked at core/src/placement.rs:485:43: no entry found for key` — the ui
+  process died (run with `RUST_BACKTRACE=1` for a backtrace). Happened right after several
+  moves were recorded in one session: single-cable records were placed into a container that
+  is itself a child of another container, alongside moves into Samla boxes; on the next ui
+  render the placement code looked up a HashMap key that did not exist. Expected: the ui
+  renders placement defensively (missing key = skip the tile, log a warning), never panics
+  the process. Found 2026-12-12.
 - **`done` on a record with several planned moves leaves the other portions' moves pending.**
   One `move --qty` per destination was planned from the same record, and one `done` closed only
   the move of the addressed portion; the second portion was split off with its planned move

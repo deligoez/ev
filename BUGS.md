@@ -7,6 +7,13 @@ that fixes them.
 ## Open
 
 
+- **`done` on a record with several planned moves leaves the other portions' moves pending.**
+  One `move --qty` per destination was planned from the same record, and one `done` closed only
+  the move of the addressed portion; the second portion was split off with its planned move
+  still pending ("bekleyen taşıma"), discovered only by reading `show`. Expected: confirming
+  the placements closes every planned move of the record that was confirmed together (the
+  person said "koydum" once for all of them), or `done` lists what is still pending so the
+  remainder is visible. Found 2026-12-12 with a qty-split into two holders.
 - **A parent whose every child place is reviewed still shows unreviewed in the ui.** Reviews
   are recorded per place, and a furniture/compartment node that only holds drawers has no
   review of its own, so the ui colors the drawers green but keeps the parent gray even when

@@ -14,6 +14,10 @@ that fixes them.
   already quoted to the person then point at the neighbouring picture. Expected: an `f` number
   is kept until the series is closed, as frame numbers are (a missing picture leaves a gap).
   Found 2026-12-12 in 0.34.2.
+- **`buy link` gives a single-unit record every open unit of the line.** A line of 2 alike cables,
+  each recorded on its own: linking the first record (count 1) without `--qty` took both units
+  (`→ #… ×2`), and the second was refused with "nothing left to link". Expected: a link takes at
+  most the record's own count unless `--qty` says otherwise. Found 2026-12-12 in 0.34.2.
 - **`kit link` cannot say how many of a record's units belong to the kit.** A record of 29 alike
   parts, 19 of them from the kit and 10 bought apart, links whole: the part shows `29/20` with a
   check mark, and the one that is really missing is hidden. Splitting it is no way out, since

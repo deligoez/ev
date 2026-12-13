@@ -43,6 +43,12 @@ that fixes them.
   each recorded on its own: linking the first record (count 1) without `--qty` took both units
   (`→ #… ×2`), and the second was refused with "nothing left to link". Expected: a link takes at
   most the record's own count unless `--qty` says otherwise. Found 2026-12-12 in 0.34.2.
+- **`photo add --stdin` ignores `crop` and `rotate` (and any unknown field) without an error.** A
+  line `{"ref", "photo", "crop": "0.1,0.1,0.5,0.5", "rotate": 90}` is accepted and the photo is
+  attached whole and unturned: the line is read for `ref`, `photo` and `note` only
+  (`cli/src/main.rs`). Many photos of one thing each, cropped, therefore take a shell loop of
+  `ev photo cut`. Expected: `crop`, `rotate` and `pad` per line, as the options of the same
+  names, and a field ev does not know refused with the line's number. Found 2026-12-13 in 0.34.2.
 - **`kit link` cannot say how many of a record's units belong to the kit.** A record of 29 alike
   parts, 19 of them from the kit and 10 bought apart, links whole: the part shows `29/20` with a
   check mark, and the one that is really missing is hidden. Splitting it is no way out, since

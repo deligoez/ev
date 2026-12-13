@@ -7,6 +7,12 @@ that fixes them.
 ## Open
 
 
+- **`show --text` keeps the "photo out of date" line after a newer photo is attached.** A place
+  marked with `photo stale --why …`, then given a new photo with `photo add`: the JSON says
+  `photo.current: true` and `todo` leaves the place out, but `show --text` (and the answer of
+  `review --as toured`) still prints the old mark with its reason, as if the new photo were the
+  stale one. Expected: the line goes when a newer photo lands, or names the photo it was about.
+  Found 2026-12-13 in 0.34.2.
 - **The `f` numbers of an open series shift when a picture drops out of it.** Nine pictures
   sent with `focus --file` came back as `f69`..`f77`; a few minutes later, with the series never
   closed, `focus --list` showed the same nine as `f68`..`f76` and the next cut took `f77` again.

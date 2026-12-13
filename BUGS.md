@@ -62,6 +62,13 @@ that fixes them.
   render the placement code looked up a HashMap key that did not exist. Expected: the ui
   renders placement defensively (missing key = skip the tile, log a warning), never panics
   the process. Found 2026-12-12.
+- **`--as digitize` takes any photo for the copy, also one that only shows the thing.** The guard
+  of `ev gone` (`require_copy`, `core/src/store.rs`) asks for one photo or document on the
+  record. That holds for a ticket or a letter, where the photo is the copy; a book with a photo
+  of its cover leaves with no warning, though its pages were never scanned, and the original is
+  then gone for good. Expected: a way to say a thing still needs its full copy (for example set
+  on `ev dispose --as digitize`), so that only a document or a link satisfies the guard and the
+  pile shows what is still missing. Found 2026-12-13 in 0.34.2.
 - **`done` on a record with several planned moves leaves the other portions' moves pending.**
   One `move --qty` per destination was planned from the same record, and one `done` closed only
   the move of the addressed portion; the second portion was split off with its planned move

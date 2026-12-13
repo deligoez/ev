@@ -32,6 +32,13 @@ that fixes them.
   neither its source nor its name matches the picture's in `focus_in` (`core/src/plan.rs`), and
   `turned` is not among `MARKED_KINDS`. Expected: the turned cut takes `fN`'s place, and `fN`
   then names the turned photo. Found 2026-12-13 in 0.34.2.
+- **A thing recorded already gone cannot say who received it.** `ev add --of <ref> --gone give
+  --qty 1 --to <place>` is refused (`past_no_place_fields`), `ev gone` has no `--to`, and on a
+  gone record `ev edit to=` is refused too (`gone_fields_only`). The receiver stays in the note,
+  and `ev past --to <place>` does not list the thing. It works only for a record still here:
+  `ev edit <ref> to=<place>` first, then `ev gone <ref> --as give`. Expected: `--to` taken with
+  `--gone give` and by `ev gone --as give`, and `to=` editable on a record that was given away.
+  Found 2026-12-13 in 0.34.2.
 - **`buy link` gives a single-unit record every open unit of the line.** A line of 2 alike cables,
   each recorded on its own: linking the first record (count 1) without `--qty` took both units
   (`→ #… ×2`), and the second was refused with "nothing left to link". Expected: a link takes at

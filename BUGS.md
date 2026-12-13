@@ -14,6 +14,24 @@ that fixes them.
   already quoted to the person then point at the neighbouring picture. Expected: an `f` number
   is kept until the series is closed, as frame numbers are (a missing picture leaves a gap).
   Found 2026-12-12 in 0.34.2.
+  Seen again 2026-12-13, much larger: a series that had reached `f107` gave a new mark `f81`;
+  six pictures sent as `f82`..`f87` were `f58`..`f63` minutes later, after one `photo cut f82`
+  that worked, and `photo cut f83` was refused ("has no f83 (64 picture(s))"). When the number
+  still exists the command takes the wrong photo with no error.
+  Cause (reproduced on a temporary database): ev deletes the copies itself. Every command that
+  draws one calls `scratch_path` (`core/src/store/photos.rs`), which removes files older than
+  24 hours from `<temp>/ev-marks`, also those an open series shows; `series_of`
+  (`core/src/plan.rs`) then leaves out pictures whose file is gone, and `f` is only the position
+  in what remains. macOS cleaning the temp folder, or a sent file being moved, does the same.
+  So a fix needs both: a picture's number stored with it, and copies of the open series kept
+  from the pruning (or kept somewhere durable).
+- **`photo cut fN --rotate` adds the turned photo as a new picture instead of replacing `fN`.**
+  `photo cut f3 … --rotate 90` on a picture sent with `focus --file` leaves the sideways `f3` in
+  the series and adds the upright cut at the end; the same cut without `--rotate` takes `f3`'s
+  place. Cause (reproduced): the cut is drawn on the turned copy (`<photo>-turned-<ms>.jpg`), so
+  neither its source nor its name matches the picture's in `focus_in` (`core/src/plan.rs`), and
+  `turned` is not among `MARKED_KINDS`. Expected: the turned cut takes `fN`'s place, and `fN`
+  then names the turned photo. Found 2026-12-13 in 0.34.2.
 - **`buy link` gives a single-unit record every open unit of the line.** A line of 2 alike cables,
   each recorded on its own: linking the first record (count 1) without `--qty` took both units
   (`→ #… ×2`), and the second was refused with "nothing left to link". Expected: a link takes at
